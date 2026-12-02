@@ -6,6 +6,7 @@ import { Post } from "@/app/types/post";
 import { useRouter } from "next/navigation";
 import SimpleWysiwyg from "react-simple-wysiwyg";
 import { useSessionCounter } from "@/app/context/globalContext";
+import { useState } from "react";
 
 interface PostFormData {
     title: string;
@@ -24,6 +25,8 @@ type Props = {
     post: Post;
 }
 export default function EditPostForm({ id, post }: Props) {
+    const [err, setErr] = useState<string>('');
+
     // used for redirecting after save
     const router = useRouter();
 
@@ -72,11 +75,10 @@ export default function EditPostForm({ id, post }: Props) {
             const apiResponse: Post = await response.json();
             console.log(apiResponse);
 
-
             router.push("/blog");
         }
         catch (error: unknown) {
-            console.log(error);
+            setErr('Error: Could Not Update Blog Post');
         }
     }
 
@@ -84,6 +86,7 @@ export default function EditPostForm({ id, post }: Props) {
         <main>
             <h1>Edit Blog Post</h1>
             <PageTitle title="Edit Blog Post" />
+            {err && <h2 className="error">{err}</h2>}
             <form onSubmit={handleSubmit(onSubmit)}>
                 <fieldset>
                     <label htmlFor="title">Title: *</label>

@@ -21,9 +21,16 @@ export default function Logout() {
                 setUsername('');
                 router.push('/');
             }
+            else {
+                throw new Error();
+            }
         }
         catch (error: unknown) {
-            console.log(`Logout Error: ${error}`);
+            return (
+                <main>
+                    <h1 className="error">Error: Could Not Log Out</h1>
+                </main>
+            );
         }
     }
 

@@ -4,6 +4,7 @@ import PageTitle from "@/app/components/pageTitle";
 import { useForm, Controller } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useSessionCounter } from "@/app/context/globalContext";
+import { useState } from "react";
 
 interface LoginFormData {
     username: string;
@@ -11,6 +12,8 @@ interface LoginFormData {
 }
 
 export default function Login() {
+    const [err, setErr] = useState<string>('');
+
     // access global context username so we can set it on successful login
     const { setUsername } = useSessionCounter();
 
@@ -64,7 +67,7 @@ export default function Login() {
             }
         }
         catch (error: unknown) {
-            console.log(error);
+            setErr('Error: Could Not Log In');
         }
     }
 
@@ -72,6 +75,7 @@ export default function Login() {
         <main>
             <PageTitle title="Login" />
             <h1>Login</h1>
+            {err && <h2 className="error">{err}</h2>}
             <form onSubmit={handleSubmit(onSubmit)}>
                 <fieldset>
                     <label htmlFor="username">Username:</label>

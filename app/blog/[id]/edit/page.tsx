@@ -10,23 +10,26 @@ export default async function EditPostPage({ params }: Props) {
     // get id from url param
     const { id } = await params;
 
-    // fetch selected post from api
-    const apiDomain = process.env.NEXT_PUBLIC_API_DOMAIN!;
+    try {
+        // fetch selected post from api
+        const apiDomain = process.env.NEXT_PUBLIC_API_DOMAIN!;
 
-    const res: Response = await fetch(`${apiDomain}/posts/${id}`, {
-        cache: 'no-store'
-    });
+        const res: Response = await fetch(`${apiDomain}/posts/${id}`, {
+            cache: 'no-store'
+        });
 
-    if (!res.ok) {
+        if (!res.ok) throw new Error();
+
+        const post: Post = await res.json();
+
+        // show populated edit form, passing selected post & id
+        return <EditPostForm id={id} post={post} />
+    }
+    catch (error: unknown) {
         return (
             <main>
-                <h1>Post Not Found</h1>
+                <h1 className="error">Error: Blog Post Not Found</h1>
             </main>
         )
     }
-
-    const post: Post = await res.json();
-
-    // show populated edit form, passing selected post & id
-    return <EditPostForm id={id} post={post} />
 }

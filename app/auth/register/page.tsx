@@ -2,6 +2,7 @@
 
 import PageTitle from "@/app/components/pageTitle";
 import { useForm, Controller } from "react-hook-form";
+import { useState } from "react";
 
 interface RegisterFormData {
     username: string;
@@ -30,6 +31,7 @@ const getPasswordStrength = (password: string) => {
 };
 
 export default function Register() {
+    const [err, setErr] = useState<string>('');
 
     // set up react-hook-form
     const { register, control, handleSubmit, watch, setError, formState: { errors, isSubmitSuccessful }} = useForm<RegisterFormData>({
@@ -84,7 +86,7 @@ export default function Register() {
             }
         }
         catch (error: unknown) {
-            console.log(error);
+            setErr('Error: Cound Not Register');
         }
     }
 
@@ -92,6 +94,7 @@ export default function Register() {
         <main>
             <PageTitle title="Register" />
             <h1>Register</h1>
+            {err && <h2 className="error">{err}</h2>}
             <form onSubmit={handleSubmit(onSubmit)}>
                 <fieldset>
                     <label htmlFor="username">Username:</label>

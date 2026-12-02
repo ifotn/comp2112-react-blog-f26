@@ -10,6 +10,8 @@ import { useState } from "react";
 const PAGE_SIZE: number = 5;
 
 export default function PostList({posts}: {posts: Post[]}) {
+    const [err, setErr] = useState<string>('');
+
     // check global context for username
     const {username} = useSessionCounter();
 
@@ -30,21 +32,29 @@ export default function PostList({posts}: {posts: Post[]}) {
 
     // handleDelete for Lab 5 goes here
     const handleDelete = async (id: string) => {
-        const apiDomain = process.env.NEXT_PUBLIC_API_DOMAIN!;
+        try {
+            const apiDomain = process.env.NEXT_PUBLIC_API_DOMAIN!;
 
-        if (!confirm('Are you sure you want to delete this Post?')) return;
+            if (!confirm('Are you sure you want to delete this Post?')) return;
 
-        const res: Response = await fetch(`${apiDomain}/posts/${id}`, {
-            method: 'DELETE',
-            credentials: 'include'
-        });
+            const res: Response = await fetch(`${apiDomain}/posts/${id}`, {
+                method: 'DELETE',
+                credentials: 'include'
+            });
 
-        if (res.ok) router.refresh();
+            if (!res.ok) throw new Error();
+
+            router.refresh();
+        }
+        catch (error: unknown) {
+            setErr('Error: Could Not Delete Blog Post');
+        }
     }
 
     //console.log(posts);
     return (
         <>
+            {err && <h2 className="error">{err}</h2>}
             <h3>{posts.length} Posts</h3>
             <ul>
                 {visiblePosts.map((post) => (
