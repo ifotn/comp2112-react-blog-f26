@@ -6,6 +6,7 @@ import { Post } from "@/app/types/post";
 import { useRouter } from "next/navigation";
 import SimpleWysiwyg from "react-simple-wysiwyg";
 import { useSessionCounter } from "@/app/context/globalContext";
+import { useState } from "react";
 
 interface PostFormData {
     title: string;
@@ -20,6 +21,8 @@ interface SimpleWysiwygChangeEvent {
 }
 
 export default function CreatePost() {
+    const [err, setErr] = useState<string>('');
+
     // used for redirecting after save
     const router = useRouter();
 
@@ -28,7 +31,8 @@ export default function CreatePost() {
 
     // make page private - if no global context username var, redirect to login
     if (!username) {
-        router.push('/auth/login');
+        // commented to remove error: router.push('/auth/login');
+        window.location.href = '/auth/login';  // plan js redirect instead
         return;
     }
 
@@ -72,7 +76,7 @@ export default function CreatePost() {
             router.push("/blog");
         }
         catch (error: unknown) {
-            console.log(error);
+            setErr('Error: Could Not Save Blog Post');
         }
     }
 
@@ -80,6 +84,7 @@ export default function CreatePost() {
         <main>
             <h1>Create New Blog Post</h1>
             <PageTitle title="Create New Blog Post" />
+            {err && <h2 className="error">{err}</h2> }
             <form onSubmit={handleSubmit(onSubmit)}>
                 <fieldset>
                     <label htmlFor="title">Title: *</label>
